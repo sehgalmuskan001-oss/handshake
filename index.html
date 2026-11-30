@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your painting plan · Sign-in test</title>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<style>
+  body{font-family:system-ui,Arial,sans-serif;max-width:480px;margin:32px auto;padding:0 16px;color:#1f2937}
+  .card{border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin:16px 0}
+  .ok{color:#047857;font-weight:600} .bad{color:#b91c1c;font-weight:600} .muted{color:#6b7280;font-size:14px}
+</style>
+</head>
+<body>
+<h2>Customer sign-in test</h2>
+<div class="card">
+  <b>Confirm with Google</b>
+  <p class="muted">Tap below to confirm. We only see your name and email.</p>
+  <div id="gbtn"></div>
+  <p id="res" class="muted"></p>
+</div>
+<script>
+// ---- settings ----
+var CLIENT_ID = '26906806184-609ppf89udovpf9kch4njap3fvemffq7.apps.googleusercontent.com';
+var API = 'https://script.google.com/macros/s/AKfycby2r3a2J8HHvpgvTXwEm0wqsHIeTdGIMy4h1yVKvZ3WkDv5t0yJIs6cbVg7_h90KPBWgA/exec';
+
+function show(html){ document.getElementById('res').innerHTML = html; }
+
+function onCred(resp) {
+  show('Checking…');
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ action: 'verify', idToken: resp.credential, page: location.href }) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      show(d.email ? '<span class="ok">✓ Confirmed as ' + d.email + '</span><br><span class="muted">Saved to the responses sheet.</span>'
+                   : '<span class="bad">✗ Could not verify (' + (d.error || 'unknown') + ')</span>');
+    })
+    .catch(function (e) { show('<span class="bad">✗ Network error: ' + e.message + '</span>'); });
+}
+
+window.addEventListener('load', function () {
+  google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCred });
+  google.accounts.id.renderButton(document.getElementById('gbtn'), { text: 'continue_with', size: 'large', shape: 'pill' });
+});
+</script>
+</body>
+</html>
