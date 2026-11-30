@@ -2,46 +2,221 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your painting plan · Sign-in test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your painting plan</title>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <style>
-  body{font-family:system-ui,Arial,sans-serif;max-width:480px;margin:32px auto;padding:0 16px;color:#1f2937}
-  .card{border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin:16px 0}
-  .ok{color:#047857;font-weight:600} .bad{color:#b91c1c;font-weight:600} .muted{color:#6b7280;font-size:14px}
+:root{--ink:#111827;--sub:#6b7280;--line:#e5e7eb;--bg:#f7f7f5;--green:#0f8a5f;--green-bg:#e8f5ee;--grey:#4b5563;--grey-bg:#f1f2f4;--amber:#b45309;--amber-bg:#fff4e0;--blue:#1d6fd6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 110px}
+h1{font-size:24px;line-height:1.2;margin:8px 0 4px}
+h2{font-size:18px;margin:24px 0 10px}
+.sub{color:var(--sub);font-size:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.price{display:flex;justify-content:space-between;align-items:baseline}
+.price b{font-size:26px}
+.scope{background:var(--green-bg);color:#064e36;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+.tile{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.tile:first-of-type{border-top:0}
+.ic{flex:0 0 34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.ic.g{background:var(--green-bg);color:var(--green)} .ic.n{background:var(--grey-bg);color:#9ca3af} .ic.a{background:var(--amber-bg);color:var(--amber)}
+.tile b{display:block;font-size:15px} .tile span{color:var(--sub);font-size:13.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rc{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;position:relative}
+.rc .cv{aspect-ratio:4/3;background:#ddd center/cover no-repeat}
+.rc .t{padding:8px 10px}
+.rc .t b{display:block;font-size:14.5px}
+.rc .t span{font-size:12.5px;color:var(--sub)}
+.rc .t span.a{color:var(--amber)}
+.rc .ok{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:none;align-items:center;justify-content:center;font-size:14px}
+.rc.done .ok{display:flex} .rc.diff .ok{display:flex;background:var(--amber)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;cursor:pointer;background:var(--ink);color:#fff}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid #d1d5db}
+.btn:disabled{opacity:.4}
+.top{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
+.back{border:0;background:#fff;border:1px solid var(--line);border-radius:10px;width:38px;height:38px;font-size:18px;cursor:pointer}
+.seg{display:flex;background:#eceef1;border-radius:12px;padding:4px;margin:8px 0 12px}
+.seg button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font-size:14px;font-weight:600;color:var(--sub);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -16px;padding-left:16px;padding-right:16px}
+.ph{flex:0 0 78%;scroll-snap-align:center;position:relative;border-radius:14px;overflow:hidden;background:#ddd}
+.ph img{display:block;width:100%;height:auto}
+.ph svg{position:absolute;inset:0;width:100%;height:100%}
+.ph .tag{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:600}
+.ph .tag.g{color:var(--green)} .ph .tag.n{color:var(--grey)}
+.ph .nm{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;padding:18px 10px 7px;font-size:13px;font-weight:600}
+.ph .lb{position:absolute;transform:translate(-50%,-50%);background:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25);pointer-events:none}
+.ph.hl{outline:3px solid var(--ink)}
+.dark{position:absolute;inset:0;background:rgba(17,24,39,.55);display:flex;align-items:flex-end;padding-bottom:44px!important;justify-content:center;color:#fff;font-weight:700;font-size:14px;text-align:center;padding:12px}
+.list{margin:6px 0 0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
+.list li:first-child{border-top:0}
+.list li a{color:var(--blue);text-decoration:none;white-space:nowrap;font-size:13.5px}
+.lh{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin-top:14px}
+.lh.g{color:var(--green)} .lh.n{color:var(--grey)} .lh.a{color:var(--amber)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;z-index:9}
+.sheet .in{background:#fff;width:100%;max-width:560px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+textarea{width:100%;min-height:96px;border:1px solid #d1d5db;border-radius:12px;padding:10px;font:inherit}
+.row{display:flex;justify-content:space-between;padding:6px 0;font-size:14.5px}
+.row.t{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:700;font-size:16px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;margin:14px 0}
+.chk input{width:20px;height:20px;margin-top:1px}
+.note{font-size:13.5px;color:var(--sub)}
+.amber{background:var(--amber-bg);color:#7c3d06;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+#gbtn{min-height:44px;display:flex;justify-content:center;margin-top:8px}
+.center{text-align:center;padding:40px 10px}
+.big{font-size:44px}
+.hide{display:none!important}
 </style>
 </head>
 <body>
-<h2>Customer sign-in test</h2>
-<div class="card">
-  <b>Confirm with Google</b>
-  <p class="muted">Tap below to confirm. We only see your name and email.</p>
-  <div id="gbtn"></div>
-  <p id="res" class="muted"></p>
-</div>
+<div class="wrap" id="app"><div class="center sub">Loading your plan…</div></div>
+<div class="bar hide" id="bar"><div class="in" id="barIn"></div></div>
+<div class="sheet" id="sheet"><div class="in">
+  <b id="shT">What's different?</b>
+  <p class="note">Tell us in your own words. Your expert will call you before anything changes.</p>
+  <textarea id="shTx" placeholder="e.g. The almirah inside also needs paint"></textarea>
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn sec" onclick="closeSheet()">Cancel</button><button class="btn" onclick="saveSheet()">Save note</button></div>
+</div></div>
+
 <script>
-// ---- settings ----
-var CLIENT_ID = '26906806184-609ppf89udovpf9kch4njap3fvemffq7.apps.googleusercontent.com';
 var API = 'https://script.google.com/macros/s/AKfycby2r3a2J8HHvpgvTXwEm0wqsHIeTdGIMy4h1yVKvZ3WkDv5t0yJIs6cbVg7_h90KPBWgA/exec';
+var CLIENT_ID = '26906806184-609ppf89udovpf9kch4njap3fvemffq7.apps.googleusercontent.com';
+var KEY = new URLSearchParams(location.search).get('j') || '';
+var J = null, PH = {}, ST = {}, MODE = 'do', CUR = -1, EXTRA = '';
+var app = document.getElementById('app');
 
-function show(html){ document.getElementById('res').innerHTML = html; }
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function inr(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function call(o){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
 
-function onCred(resp) {
-  show('Checking…');
-  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ action: 'verify', idToken: resp.credential, page: location.href }) })
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
-      show(d.email ? '<span class="ok">✓ Confirmed as ' + d.email + '</span><br><span class="muted">Saved to the responses sheet.</span>'
-                   : '<span class="bad">✗ Could not verify (' + (d.error || 'unknown') + ')</span>');
-    })
-    .catch(function (e) { show('<span class="bad">✗ Network error: ' + e.message + '</span>'); });
+if(!KEY){app.innerHTML='<div class="center"><div class="big">🔗</div><h1>Link not complete</h1><p class="sub">Please open the full link your expert sent you.</p></div>'}
+else call({action:'get',key:KEY}).then(function(r){
+  if(!r.ok){app.innerHTML='<div class="center"><div class="big">🔎</div><h1>Plan not found</h1><p class="sub">Please ask your expert to send the link again.</p></div>';return}
+  J=r.job;(J.photos||[]).forEach(function(p){PH[p.id]=p.src});
+  J.rooms.forEach(function(rm){ST[rm.id]={status:'',note:''}});
+  call({action:'event',key:KEY,version:J.version,type:'opened',ua:navigator.userAgent});
+  home();
+}).catch(function(){app.innerHTML='<div class="center"><div class="big">📶</div><h1>Could not load</h1><p class="sub">Check your internet and refresh.</p></div>'});
+
+function bar(html){var b=document.getElementById('bar');if(!html){b.classList.add('hide');return}b.classList.remove('hide');document.getElementById('barIn').innerHTML=html}
+function cover(rm){var s=rm.surfaces.filter(function(x){return x.painted&&PH[x.photo]})[0]||rm.surfaces.filter(function(x){return PH[x.photo]})[0];return s?PH[s.photo]:''}
+
+// ---------- HOME ----------
+function home(){
+  CUR=-1;window.scrollTo(0,0);
+  var p=J.price||{}, weDo=0, notQ=0, dampRooms=J.rooms.filter(function(r){return r.damp.some(function(d){return !d.treated})});
+  J.rooms.forEach(function(r){weDo+=r.weDo.length;notQ+=r.notInQuote.length});
+  var h='<h1>Here\'s your painting plan</h1><div class="sub">'+(J.home.bhk?J.home.bhk+' BHK · ':'')+J.rooms.length+' spaces · please check each one</div>';
+  h+='<div class="card"><div class="price"><span>Total</span><b>'+inr(p.total)+'</b></div>'+
+     '<div class="scope">We\'ll do exactly what\'s in this plan: nothing more, nothing less.</div></div>';
+  h+='<h2>Your plan</h2><div class="card">'+
+     tile('g','✓','We\'ll do','Painting in '+J.rooms.filter(function(r){return r.weDo.length}).length+' spaces'+(hasItems()?', plus enamel on doors and grills':''))+
+     tile('n','✕','Not in your quote',notQ?'Some walls, doors, windows or cabinets: see each room':'Nothing left out')+
+     (dampRooms.length?tile('a','!','Good to know','Damp in '+dampRooms.map(function(r){return r.name}).join(', ')+' is not treated in this quote'):'')+
+     '</div>';
+  var ins=J.rooms.filter(function(r){return !r.outside}), out=J.rooms.filter(function(r){return r.outside});
+  h+='<h2>'+(out.length?'Inside':'Your rooms')+'</h2>'+grid(ins);
+  if(out.length)h+='<h2>Outside</h2>'+grid(out);
+  if((J.notInPlanRooms||[]).length)h+='<div class="card note">Not part of this plan: '+esc(J.notInPlanRooms.join(', '))+'</div>';
+  app.innerHTML=h;
+  var next=J.rooms.findIndex(function(r){return !ST[r.id].status});
+  bar(next<0?'<button class="btn" onclick="review()">Review and confirm →</button>':'<button class="btn" onclick="room('+next+')">'+(next===0?'Start: ':'Next: ')+esc(J.rooms[next].name)+' →</button>');
 }
+function hasItems(){return J.rooms.some(function(r){return r.items.some(function(i){return i.inc})})}
+function tile(c,i,t,s){return '<div class="tile"><div class="ic '+c+'">'+i+'</div><div><b>'+t+'</b><span>'+esc(s)+'</span></div></div>'}
+function grid(list){return '<div class="grid">'+list.map(function(r){var i=J.rooms.indexOf(r),st=ST[r.id].status,damp=r.damp.some(function(d){return !d.treated});
+  var line=r.notInQuote.length?'<span class="'+(damp?'a':'')+'">'+(damp?'⚠ ':'')+r.notInQuote.length+' not in your quote</span>':'<span>Everything included</span>';
+  return '<div class="rc '+(st==='ok'?'done':st==='different'?'diff':'')+'" onclick="room('+i+')"><div class="cv" style="background-image:url(\''+cover(r)+'\')"></div><div class="ok">'+(st==='different'?'!':'✓')+'</div><div class="t"><b>'+esc(r.name)+'</b>'+line+'</div></div>'}).join('')+'</div>'}
 
-window.addEventListener('load', function () {
-  google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCred });
-  google.accounts.id.renderButton(document.getElementById('gbtn'), { text: 'continue_with', size: 'large', shape: 'pill' });
-});
+// ---------- ROOM ----------
+function room(i){
+  CUR=i;MODE='do';window.scrollTo(0,0);var r=J.rooms[i];
+  var h='<div class="top"><button class="back" onclick="home()">←</button><div><b style="font-size:19px">'+esc(r.name)+'</b><div class="sub">'+(i+1)+' of '+J.rooms.length+'</div></div></div>';
+  h+='<div class="seg"><button id="sDo" class="on" onclick="mode(\'do\')">We\'ll do</button><button id="sNo" onclick="mode(\'no\')">Not in your quote ('+r.notInQuote.length+')</button></div>';
+  h+='<div class="strip" id="strip">'+r.surfaces.filter(function(s){return PH[s.photo]}).map(photo).join('')+'</div>';
+  h+='<div class="card"><div class="lh g">We\'ll do</div><ul class="list">'+(r.weDo.length?r.weDo.map(function(t){return '<li><span>'+esc(t)+'</span>'+seeLink(r,t,true)+'</li>'}).join(''):'<li><span class="sub">Nothing in this space</span></li>')+'</ul>';
+  if(r.notInQuote.length)h+='<div class="lh n">Not in your quote</div><ul class="list">'+r.notInQuote.map(function(t){return '<li><span>'+esc(t)+'</span>'+seeLink(r,t,false)+'</li>'}).join('')+'</ul>';
+  if(r.damp.some(function(d){return !d.treated}))h+='<div class="amber">⚠ There\'s damp here that this quote doesn\'t treat. We\'ll paint over it, but paint on damp areas isn\'t covered by warranty. Ask your expert if you\'d like waterproofing added.</div>';
+  if(ST[r.id].note)h+='<div class="amber" style="background:#eef2ff;color:#1e3a8a">Your note: '+esc(ST[r.id].note)+'</div>';
+  h+='</div>';
+  app.innerHTML=h;
+  bar('<button class="btn sec" onclick="openSheet()">Something\'s different</button><button class="btn" onclick="mark(\'ok\')">This is right ✓</button>');
+}
+function seeLink(r,t,inc){
+  var s=null,lt=t.toLowerCase();
+  if(/ceiling/.test(lt))s=r.surfaces.filter(function(x){return x.kind==='ceiling'})[0];
+  else if(/wall/.test(lt))s=r.surfaces.filter(function(x){return x.kind==='wall'&&x.painted===inc})[0];
+  else if(/damp|waterproof/.test(lt))s=r.surfaces.filter(function(x){return x.marks.some(function(m){return m.t==='damp'||m.t==='waterproof'})})[0];
+  else if(/crack/.test(lt))s=r.surfaces.filter(function(x){return x.marks.some(function(m){return m.t==='repair'})})[0];
+  else{var nm=lt.split(' · ')[0].replace(/^\d+\s+/,'').replace(/(ch|sh|x)es$/,'$1').replace(/s$/,'');s=r.surfaces.filter(function(x){return x.marks.some(function(m){return (m.t==='item')===inc&&m.t!=='damp'&&m.label.toLowerCase().indexOf(nm)===0})})[0]}
+  return s&&PH[s.photo]?'<a href="#" onclick="see(\''+s.id+'\','+inc+');return false">See ›</a>':'';
+}
+function see(id,inc){mode(inc?'do':'no');var el=document.getElementById('p_'+id);if(!el)return;document.querySelectorAll('.ph').forEach(function(p){p.classList.remove('hl')});el.classList.add('hl');el.scrollIntoView({behavior:'smooth',inline:'center',block:'center'})}
+function mode(m){MODE=m;document.getElementById('sDo').classList.toggle('on',m==='do');document.getElementById('sNo').classList.toggle('on',m==='no');
+  var r=J.rooms[CUR];document.getElementById('strip').innerHTML=r.surfaces.filter(function(s){return PH[s.photo]}).map(photo).join('')}
+var COL={item:'#0f8a5f',repair:'#0f8a5f',waterproof:'#1d6fd6',damp:'#d97706',skip:'#111827'};
+function photo(s){
+  var show=s.marks.filter(function(m){return MODE==='do'?(m.t!=='skip'):(m.t==='skip'||m.t==='damp')});
+  var svg='<svg viewBox="0 0 1 1" preserveAspectRatio="none">'+show.map(function(m){
+    var pts=m.pts.map(function(p){return p[0]+','+p[1]}).join(' '),c=COL[m.t];
+    var dash=m.t==='skip'||m.t==='repair'?' stroke-dasharray="6 4"':'';
+    var halo=m.t==='skip'?'<polygon points="'+pts+'" fill="none" stroke="#fff" stroke-width="5" vector-effect="non-scaling-stroke"/>':'';
+    var fill=m.t==='skip'?'rgba(17,24,39,.12)':m.t==='damp'?'rgba(217,119,6,.22)':m.t==='waterproof'?'rgba(29,111,214,.2)':'rgba(15,138,95,.18)';
+    return halo+'<polygon points="'+pts+'" fill="'+fill+'" stroke="'+c+'" stroke-width="2.5"'+dash+' vector-effect="non-scaling-stroke"/>'}).join('')+'</svg>';
+  var groups={};show.forEach(function(m){var k=m.t+'|'+m.label,a=area(m.pts);(groups[k]=groups[k]||[]).push({m:m,a:a})});
+  var placed=[];
+  var labels=Object.keys(groups).map(function(k){var g=groups[k],big=g.sort(function(a,b){return b.a-a.a})[0].m,x=0,y=0;
+    big.pts.forEach(function(p){x+=p[0];y+=p[1]});x/=big.pts.length;y/=big.pts.length;
+    for(var t=0;t<8&&placed.some(function(q){return Math.abs(q[0]-x)<0.5&&Math.abs(q[1]-y)<0.05});t++)y+=0.055;
+    placed.push([x,y]);
+    var txt=(big.t==='skip'?'Not in quote: ':'')+big.label+(g.length>1?' ×'+g.length:'');
+    return '<div class="lb" style="left:'+Math.min(85,Math.max(15,x*100))+'%;top:'+Math.min(92,Math.max(8,y*100))+'%;color:'+COL[big.t]+'">'+esc(txt)+'</div>'}).join('');
+  var tag=s.painted?'<div class="tag g">'+esc(s.job)+'</div>':'<div class="tag n">Not painted</div>';
+  var dark=!s.painted&&MODE==='no'?'<div class="dark">'+(s.why?esc(s.why)+'<br>':'')+'Not painted in this quote</div>':'';
+  return '<div class="ph" id="p_'+s.id+'"><img src="'+PH[s.photo]+'" loading="lazy" alt="">'+svg+labels+dark+tag+'<div class="nm">'+esc(s.label)+(s.painted&&s.tier?' · '+esc(s.tier):'')+'</div></div>';
+}
+function area(pts){var a=0;for(var i=0;i<pts.length;i++){var p=pts[i],q=pts[(i+1)%pts.length];a+=p[0]*q[1]-q[0]*p[1]}return Math.abs(a/2)}
+function mark(st){var r=J.rooms[CUR];ST[r.id].status=st;var next=J.rooms.findIndex(function(x){return !ST[x.id].status});next<0?review():room(next)}
+function openSheet(){var r=CUR>=0?J.rooms[CUR]:null;document.getElementById('shT').textContent=r?'What\'s different in '+r.name+'?':'Anything else?';document.getElementById('shTx').value=r?ST[r.id].note:EXTRA;document.getElementById('sheet').style.display='flex'}
+function closeSheet(){document.getElementById('sheet').style.display='none'}
+function saveSheet(){var t=document.getElementById('shTx').value.trim();closeSheet();if(CUR>=0){ST[J.rooms[CUR].id].note=t;if(t)mark('different')}else{EXTRA=t;review()}}
+
+// ---------- REVIEW + CONFIRM ----------
+function review(){
+  CUR=-1;window.scrollTo(0,0);var p=J.price||{};
+  var flagged=J.rooms.filter(function(r){return ST[r.id].status==='different'}), unseen=J.rooms.filter(function(r){return !ST[r.id].status});
+  var h='<div class="top"><button class="back" onclick="home()">←</button><b style="font-size:19px">Review and confirm</b></div>';
+  h+='<div class="card">'+(p.lines||[]).map(function(l){return '<div class="row"><span>'+esc(l.name)+'</span><span>'+inr(l.amount)+'</span></div>'}).join('')+
+     (p.fees?'<div class="row"><span>Fees</span><span>'+inr(p.fees)+'</span></div>':'')+(p.discount?'<div class="row"><span>Discount</span><span>−'+inr(p.discount)+'</span></div>':'')+
+     '<div class="row t"><span>Total</span><span>'+inr(p.total)+'</span></div><div class="scope">We\'ll do exactly what\'s in this plan: nothing more, nothing less.</div>';
+  if(J.damp&&J.damp.untreated)h+='<div class="amber">⚠ Damp areas that aren\'t waterproofed in this quote are not covered by warranty.</div>';
+  h+='</div>';
+  if(unseen.length)h+='<div class="card note">You haven\'t opened: '+unseen.map(function(r){return '<a href="#" onclick="room('+J.rooms.indexOf(r)+');return false">'+esc(r.name)+'</a>'}).join(', ')+'</div>';
+  if(flagged.length||EXTRA)h+='<div class="card"><b>Your notes</b><ul class="list">'+flagged.map(function(r){return '<li><span><b>'+esc(r.name)+':</b> '+esc(ST[r.id].note)+'</span></li>'}).join('')+(EXTRA?'<li><span><b>Other:</b> '+esc(EXTRA)+'</span></li>':'')+'</ul><p class="note">Your expert will call you about these before the work is booked.</p></div>';
+  h+='<div class="card"><a href="#" onclick="openSheet();return false">+ Anything else to tell us?</a>'+
+     '<label class="chk"><input type="checkbox" id="tick" onchange="tick()"> <span>I\'ve checked what\'s included and what\'s not in this plan.</span></label>'+
+     '<div id="gwrap" class="hide"><div class="note" style="text-align:center">Confirm with your Google account</div><div id="gbtn"></div></div><div id="res" class="note" style="text-align:center"></div></div>';
+  app.innerHTML=h;bar('');
+}
+function tick(){var on=document.getElementById('tick').checked;document.getElementById('gwrap').classList.toggle('hide',!on);
+  if(on&&window.google&&google.accounts){google.accounts.id.initialize({client_id:CLIENT_ID,callback:confirmed});google.accounts.id.renderButton(document.getElementById('gbtn'),{text:'continue_with',size:'large',shape:'pill',width:280})}}
+function confirmed(resp){
+  document.getElementById('res').textContent='Saving…';
+  call({action:'confirm',key:KEY,version:J.version,idToken:resp.credential,ticked:true,extra:EXTRA,ua:navigator.userAgent,
+    rooms:J.rooms.map(function(r){return {name:r.name,status:ST[r.id].status||'not opened',note:ST[r.id].note}})})
+  .then(function(d){if(!d.ok){document.getElementById('res').innerHTML='<span style="color:#b45309">Could not confirm: '+esc(d.error)+'. Please try again.</span>';return}done(d)})
+  .catch(function(){document.getElementById('res').textContent='No internet. Please try again.'});
+}
+function done(d){
+  window.scrollTo(0,0);bar('');var diff=/different/.test(d.result);
+  app.innerHTML='<div class="center"><div class="big">'+(diff?'📝':'✅')+'</div><h1>'+(diff?'Thanks, we\'ve got your notes':'Plan confirmed')+'</h1><p class="sub">Confirmed as '+esc(d.email)+'</p></div>'+
+   '<div class="card"><b>What happens next</b><ul class="list">'+(diff?'<li><span>Your expert will call you about your notes and share an updated plan if needed.</span></li>':'')+
+   '<li><span>Your expert will book your painting dates with you.</span></li><li><span>On day 1, your painter goes through this same plan with you before starting.</span></li><li><span>Anything not in this plan needs a new quote first.</span></li></ul></div>';
+}
 </script>
 </body>
 </html>
