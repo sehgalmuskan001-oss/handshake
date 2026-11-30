@@ -134,7 +134,7 @@ function home(){
   const n=reviewed(), all=ORD.length, notes=ORD.filter(i=>ST[i]==='note').length;
   let h=`<div class="hero"><div class="brand">Urban Company · Painting</div><h1>${J.name?esc(J.name)+', here\'s':'Here\'s'} your painting plan</h1><p>Check what we'll do in each room, then confirm. It takes about 3 minutes.</p></div>
   <div class="card"><div class="amt">${inr(J.total)}</div><div class="cap">Full price for this plan, including taxes</div>
-   <div class="facts"><div><b>${esc(J.start||'To be fixed')}</b><span>Work starts</span></div><div><b>${esc(J.days||'—')}</b><span>${esc(J.hours||'')}</span></div><div><b>${esc(J.home.split(' · ')[0])}</b><span>${esc(J.home.split(' · ')[1]||'')}</span></div></div>
+   <div class="facts">${J.start?`<div><b>${esc(J.start)}</b><span>Work starts</span></div>`:''}<div><b>${esc(J.days||'—')}</b><span>${esc(J.hours||'')}</span></div><div><b>${esc(J.home.split(' · ')[0])}</b><span>${esc(J.home.split(' · ')[1]||'')}</span></div></div>
    <div class="promise">We'll do exactly what's in this plan: nothing more, nothing less.</div></div>
   <div class="card"><h2>Your plan</h2>
    <div class="grp"><div class="gh g">We'll do</div>${J.do.map(d=>item('','g',d.t,d.s,'',d.i)).join('')}</div>
@@ -206,7 +206,7 @@ function doneHTML(){const notes=ORD.filter(i=>ST[i]==='note').length;let s=1;
   <div class="card"><h2 style="margin-bottom:4px">What happens next</h2>
    ${notes?`<div class="stp"><div class="no">${s++}</div><div><b>We call you about your note</b><small>Before work starts</small></div></div>`:''}
    <div class="stp"><div class="no">${s++}</div><div><b>Painter visit${J.visit?' · '+esc(J.visit):''}</b><small>The painter goes through this same plan with you</small></div></div>
-   <div class="stp"><div class="no">${s++}</div><div><b>Work starts${J.start?' · '+esc(J.start):''}</b><small>${esc([J.days,J.hours].filter(Boolean).join(', '))}</small></div></div></div>
+   <div class="stp"><div class="no">${s++}</div><div><b>Work starts${J.start?' · '+esc(J.start):''}</b><small>${esc((J.start?[]:['We\'ll call you to fix the date']).concat([J.days,J.hours]).filter(Boolean).join(', '))}</small></div></div></div>
   <div class="foot"><button class="b2" onclick="history.back()">Back to my plan</button></div>`}
 let CONF_EMAIL='';
 function ticked(on){$('cb').classList.toggle('hide',on);$('gcard').classList.toggle('hide',!on);if(on)renderG()}
