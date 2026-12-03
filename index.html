@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Your painting plan</title><script src="https://accounts.google.com/gsi/client" async></script>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Your painting plan</title>
 <style>
 :root{--ink:#121214;--mut:#6e6e78;--line:#ececf0;--bg:#f4f4f6;--acc:#6e42e5;--g:#127a3e;--gbg:#e8f5ec;--n:#45454f;--nbg:#efeff3;--a:#9a5300;--abg:#fff4e2;--b:#1d4ed8}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -198,7 +198,7 @@ function openConf(){const notes=ORD.filter(i=>ST[i]==='note');
   <div class="card"><h2 style="margin-bottom:6px">Price</h2>${J.prices.map(p=>`<div class="pr"><span>${esc(p[0])}</span><span>${inr(p[1])}</span></div>`).join('')}<div class="pr t"><span>Total</span><span>${inr(J.total)}</span></div></div>
   <div class="card" style="padding-top:8px">${item('','g','We\'ll do exactly what\'s in this plan','Nothing more, nothing less','','✅')}${(J.warnRooms||[]).length?item('','a','Damp that isn\'t waterproofed isn\'t covered by warranty',J.warnRooms.join(', '),'','⚠️'):''}${notes.length?item('','n','Your note'+(notes.length>1?'s':'')+': '+notes.map(i=>J.rooms[i].name).join(', '),'We\'ll call you about '+(notes.length>1?'them':'it')+' before work starts.','','✎'):''}</div>
   <div class="card"><label class="chk"><input type="checkbox" id="ck" onchange="ticked(this.checked)"><span>I've checked every room. This plan matches what I agreed with Urban Company.</span></label></div>
-  <div class="card hide" id="gcard" style="text-align:center"><div class="k" style="font-size:13px;margin-bottom:10px">Confirm with your Google account</div><div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div><div class="k" id="gmsg" style="margin-top:8px"></div></div>
+  <div class="card hide" id="gcard"><div class="k" style="font-size:13px;margin-bottom:8px;font-weight:600">Your email, so we have a record of your confirmation</div><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" style="width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff"><button class="b1" id="sb" style="display:block;width:100%;margin-top:10px" onclick="submitPlan()">Confirm my plan</button><div class="k" id="gmsg" style="margin-top:8px;text-align:center"></div></div>
   <div class="foot" id="cfoot"><button class="b1" id="cb" disabled>Tick the box to confirm</button></div>`;
   $('cp').innerHTML=h;$('cp').scrollTop=0;$('conf').classList.add('show');history.pushState({l:'conf'},'')}
 function doneHTML(){const notes=ORD.filter(i=>ST[i]==='note').length;let s=1;
@@ -209,16 +209,16 @@ function doneHTML(){const notes=ORD.filter(i=>ST[i]==='note').length;let s=1;
    <div class="stp"><div class="no">${s++}</div><div><b>Work starts${J.start?' · '+esc(J.start):''}</b><small>${esc([J.days,J.hours].filter(Boolean).join(', '))}</small></div></div></div>
   <div class="foot"><button class="b2" onclick="history.back()">Back to my plan</button></div>`}
 let CONF_EMAIL='';
-function ticked(on){$('cb').classList.toggle('hide',on);$('gcard').classList.toggle('hide',!on);if(on)renderG()}
-function renderG(){if(!(window.google&&google.accounts&&google.accounts.id)){$('gmsg').textContent='Loading…';return setTimeout(renderG,500)}
-  google.accounts.id.initialize({client_id:CLIENT_ID,callback:submitPlan});
-  google.accounts.id.renderButton($('gbtn'),{text:'continue_with',size:'large',shape:'pill',width:280})}
-function submitPlan(resp){$('gmsg').textContent='Confirming…';
+function ticked(on){$('cb').classList.toggle('hide',on);$('gcard').classList.toggle('hide',!on)}
+let SENDING=false;
+function submitPlan(){if(SENDING)return;const em=($('em').value||'').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$('gmsg').textContent='Please enter a valid email.';$('em').focus();return}
+  SENDING=true;$('sb').disabled=true;$('gmsg').textContent='Confirming…';
   const rooms=ORD.map(i=>({name:J.rooms[i].name,status:ST[i]==='note'?'different':ST[i]==='ok'?'ok':'not checked',note:NOTE[i]||''}));
-  call({action:'confirm',key:KEY,version:J.version,idToken:resp.credential,ticked:true,rooms:rooms,ua:navigator.userAgent})
-  .then(d=>{if(!d.ok){$('gmsg').textContent='Could not confirm ('+(d.error||'error')+'). Please try again.';return}
-    CONF_EMAIL=d.email;SUBMITTED=true;$('cp').innerHTML=doneHTML();$('cp').scrollTop=0;home()})
-  .catch(()=>{$('gmsg').textContent='No internet. Please try again.'})}
+  call({action:'confirm',key:KEY,version:J.version,email:em,ticked:true,rooms:rooms,ua:navigator.userAgent})
+  .then(d=>{SENDING=false;$('sb').disabled=false;if(!d.ok){$('gmsg').textContent='Could not confirm ('+(d.error||'error')+'). Please try again.';return}
+    CONF_EMAIL=em;SUBMITTED=true;$('cp').innerHTML=doneHTML();$('cp').scrollTop=0;home()})
+  .catch(()=>{SENDING=false;$('sb').disabled=false;$('gmsg').textContent='No internet. Please try again.'})}
 // ---------------- back gesture
 window.addEventListener('popstate',()=>{if($('vw').classList.contains('show'))$('vw').classList.remove('show');else if($('note').classList.contains('show'))$('note').classList.remove('show');
   else if($('conf').classList.contains('show'))$('conf').classList.remove('show');else if($('room').classList.contains('show')){$('room').classList.remove('show');home()}});
