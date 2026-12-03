@@ -206,7 +206,7 @@ function doneHTML(){const notes=ORD.filter(i=>ST[i]==='note').length;let s=1;
   <div class="card"><h2 style="margin-bottom:4px">What happens next</h2>
    ${notes?`<div class="stp"><div class="no">${s++}</div><div><b>We call you about your note</b><small>Before work starts</small></div></div>`:''}
    <div class="stp"><div class="no">${s++}</div><div><b>Painter visit${J.visit?' · '+esc(J.visit):''}</b><small>The painter goes through this same plan with you</small></div></div>
-   <div class="stp"><div class="no">${s++}</div><div><b>Work starts${J.start?' · '+esc(J.start):''}</b><small>${esc((J.start?[]:['We\'ll call you to fix the date']).concat([J.days,J.hours]).filter(Boolean).join(', '))}</small></div></div></div>
+   <div class="stp"><div class="no">${s++}</div><div><b>Work starts${J.start?' · '+esc(J.start):''}</b><small>${esc([J.days,J.hours].filter(Boolean).join(', '))}</small></div></div></div>
   <div class="foot"><button class="b2" onclick="history.back()">Back to my plan</button></div>`}
 let CONF_EMAIL='';
 function ticked(on){$('cb').classList.toggle('hide',on);$('gcard').classList.toggle('hide',!on);if(on)renderG()}
@@ -224,7 +224,7 @@ window.addEventListener('popstate',()=>{if($('vw').classList.contains('show'))$(
   else if($('conf').classList.contains('show'))$('conf').classList.remove('show');else if($('room').classList.contains('show')){$('room').classList.remove('show');home()}});
 function boot(){if(!KEY)return fail('🔗','Link not complete','Please open the full link your expert sent you.');
   call({action:'get',key:KEY}).then(r=>{if(!r.ok)return fail('🔎','Plan not found','Please ask your expert to send the link again.');
-    J=r.job;(J.photos||[]).forEach(p=>IMG[p.id]=p.src);ORD=J.order.flatMap(g=>g[1]);home();
+    J=r.job;J.start='';(J.photos||[]).forEach(p=>IMG[p.id]=p.src);ORD=J.order.flatMap(g=>g[1]);home();
     call({action:'event',key:KEY,version:J.version,type:'opened',ua:navigator.userAgent}).catch(()=>{})})
   .catch(()=>fail('📶','Could not load your plan','Check your internet and refresh the page.'))}
 function fail(ic,t,s){$('home').innerHTML=`<div class="done" style="padding-top:80px"><div class="ic" style="background:var(--nbg)">${ic}</div><h2 style="font-size:20px">${t}</h2><p class="k" style="font-size:14px;margin-top:6px">${s}</p></div>`}
